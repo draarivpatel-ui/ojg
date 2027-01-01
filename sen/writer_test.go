@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"math/big"
 	"strings"
 	"testing"
 	"time"
@@ -761,6 +762,31 @@ func TestMarshalTextMarshaler(t *testing.T) {
 	tt.Equal(t, `"-- 3 --"`, string(j))
 
 	tt.Panic(t, func() { _ = sen.Bytes(&TM{val: 5}) })
+}
+
+func TestWriteNilMarshaler(t *testing.T) {
+	var m *Marsha
+	var tm *TM
+	var nt *time.Time
+	var nf *big.Float
+	for _, d := range []struct {
+		value  any
+		expect string
+	}{
+		{value: m, expect: `null`},
+		{value: tm, expect: `null`},
+		{value: nt, expect: `null`},
+		{value: []any{m}, expect: `[null]`},
+		{value: []any{tm}, expect: `[null]`},
+		{value: []any{nt}, expect: `[null]`},
+		{value: map[string]any{"m": m}, expect: `{m:null}`},
+		{value: map[string]any{"m": tm}, expect: `{m:null}`},
+		{value: map[string]any{"at": nt}, expect: `{at:null}`},
+		{value: map[string]any{"f": nf}, expect: `{f:null}`},
+		{value: struct{ V any }{V: nt}, expect: `{v:null}`},
+	} {
+		tt.Equal(t, d.expect, sen.String(d.value), "%T", d.value)
+	}
 }
 
 // Both has two encodings, a struct field is written with MarshalJSON().

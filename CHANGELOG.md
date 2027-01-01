@@ -53,6 +53,8 @@ The structure and content of this file follows [Keep a Changelog](https://keepac
   dot or in brackets, which makes `$.a*` a parse error.
 - `Scan` in the `oj`, `sen`, and `gen` packages skips a leading byte order
   mark instead of reporting an error for the first document.
+- oj and sen write a nil pointer such as `*time.Time` in a map or
+  slice as null instead of failing.
 
 ## [1.28.10] - 2026-11-24
 ### Added
